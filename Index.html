@@ -3,45 +3,125 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Asistente Universitario — IA</title>
+    <title>Asistente Universitario UTN</title>
+
+    <link rel="stylesheet" href="css/bootstrap.min.css">
     <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-    <div class="layout">
-        <main class="main">
+<div class="app-shell d-flex">
 
-            <header class="topbar">
-                <div class="topbar-left">
-                    <div class="avatar"><img src="img/robot.svg" width="32" height="38" alt=""></div>
-                    <div class="topbar-info">
-                        <span class="bot-name">Asistente Universitario UTN</span>
+    <aside class="sidebar d-none d-lg-flex flex-column">
+        <div class="sidebar-header">
+            <div class="sidebar-brand">
+                <span class="sidebar-logo">
+                    <img src="img/robot.svg" alt="Logo UTN">
+                </span>
+                <div>
+                    <strong>Asistente UTN</strong>
+                    <small>Chat universitario IA</small>
+                </div>
+            </div>
+
+            <button class="new-chat-btn" id="newChatBtn" type="button">
+                + Nuevo chat
+            </button>
+        </div>
+
+        <div class="sidebar-section">
+            <span class="sidebar-title">Historial</span>
+
+            <button class="history-item active" type="button">
+                <span>Consulta sobre matrícula</span>
+                <small>Hoy</small>
+            </button>
+
+            <button class="history-item" type="button">
+                <span>Solicitud de becas</span>
+                <small>Ayer</small>
+            </button>
+
+            <button class="history-item" type="button">
+                <span>Trámites administrativos</span>
+                <small>Esta semana</small>
+            </button>
+
+            <button class="history-item" type="button">
+                <span>Calendario académico</span>
+                <small>Reciente</small>
+            </button>
+        </div>
+
+        <div class="sidebar-footer mt-auto">
+            <button class="login-sidebar-btn" type="button">
+                <span class="user-icon">👤</span>
+                <span>Iniciar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="chat-area d-flex flex-column flex-grow-1">
+
+        <header class="app-header navbar bg-white border-bottom">
+            <div class="container-fluid px-3 px-md-4">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="mobile-menu-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+                        ☰
+                    </button>
+
+                    <span class="bot-avatar">
+                        <img src="img/robot.svg" width="32" height="38" alt="Logo del asistente">
+                    </span>
+
+                    <div>
+                        <span class="bot-name d-block">Asistente Universitario UTN</span>
                         <span class="bot-status" id="botStatus">En línea</span>
                     </div>
                 </div>
-                <div class="topbar-right">
-                    <span class="model-badge">Phi-3 Mini · Ollama</span>
-                </div>
-            </header>
 
-            <section class="messages" id="messages">
-                <div class="welcome" id="welcome">
-                    <div class="welcome-icon"><img src="img/robot.svg" alt="Asistente IA"></div>
-                    <h2>Asistente Universitario IA</h2>
-                    <p>Hola, soy tu asistente virtual de la Universidad Técnica Nacional. <br>
-                
-                        Estoy aquí para brindarte información y apoyo en temas como matrícula, becas, trámites académicos, reglamentos y normativas universitarias. 
-                        <br> ¡Con gusto te ayudaré a resolver tus consultas y facilitar tu experiencia en la UTN!</p>
-                    <div class="suggestions">
-                        <button class="suggestion-chip" data-text="¿Cuáles son las fechas de matrícula?">Fechas de matrícula</button>
-                        <button class="suggestion-chip" data-text="¿Cómo solicito una beca?">Solicitud de becas</button>
-                        <button class="suggestion-chip" data-text="¿Qué trámites administrativos puedo realizar?">Trámites administrativos</button>
-                        <button class="suggestion-chip" data-text="¿Dónde puedo consultar el calendario académico?">Calendario académico</button>
-                    </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="model-badge d-none d-md-inline-flex">Phi-3 Mini · Ollama</span>
+                    <button class="login-button btn btn-outline-primary" type="button">
+                        Iniciar sesión
+                    </button>
                 </div>
-            </section>
+            </div>
+        </header>
 
-            <footer class="input-footer">
+        <section class="messages flex-grow-1 mx-auto" id="messages">
+            <div class="welcome mx-auto" id="welcome">
+                <div class="welcome-icon mx-auto">
+                    <img src="img/robot.svg" alt="Asistente IA">
+                </div>
+
+                <span class="welcome-kicker">Universidad Técnica Nacional</span>
+                <h1>¿En qué puedo ayudarte hoy?</h1>
+
+                <p>
+                    Soy tu asistente virtual para consultas sobre matrícula, becas, trámites académicos,
+                    reglamentos, normativas y servicios universitarios de la UTN.
+                </p>
+
+                <div class="suggestions">
+                    <button class="suggestion-chip" type="button" data-text="¿Cuáles son las fechas de matrícula?">
+                        Fechas de matrícula
+                    </button>
+                    <button class="suggestion-chip" type="button" data-text="¿Cómo solicito una beca?">
+                        Solicitud de becas
+                    </button>
+                    <button class="suggestion-chip" type="button" data-text="¿Qué trámites administrativos puedo realizar?">
+                        Trámites administrativos
+                    </button>
+                    <button class="suggestion-chip" type="button" data-text="¿Dónde puedo consultar el calendario académico?">
+                        Calendario académico
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <footer class="input-footer bg-white border-top">
+            <div class="input-wrap mx-auto">
                 <div class="input-box" id="inputBox">
                     <textarea
                         id="input"
@@ -50,6 +130,7 @@
                         maxlength="2000"
                         autofocus
                     ></textarea>
+
                     <button class="send-btn" id="sendBtn" aria-label="Enviar" disabled>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="19" x2="12" y2="5"></line>
@@ -57,12 +138,48 @@
                         </svg>
                     </button>
                 </div>
-                <p class="hint">Enter para enviar &nbsp;·&nbsp; Shift+Enter nueva línea</p>
-            </footer>
 
-        </main>
+                <p class="hint mb-0">Enter para enviar · Shift+Enter nueva línea</p>
+            </div>
+        </footer>
+
+    </main>
+</div>
+
+<div class="offcanvas offcanvas-start mobile-sidebar" tabindex="-1" id="mobileSidebar">
+    <div class="offcanvas-header">
+        <h5 class="offcanvas-title">Asistente UTN</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
     </div>
 
-    <script src="js/script.js"></script>
+    <div class="offcanvas-body d-flex flex-column">
+        <button class="new-chat-btn mb-3" type="button">+ Nuevo chat</button>
+
+        <span class="sidebar-title">Historial</span>
+
+        <button class="history-item active" type="button">
+            <span>Consulta sobre matrícula</span>
+            <small>Hoy</small>
+        </button>
+
+        <button class="history-item" type="button">
+            <span>Solicitud de becas</span>
+            <small>Ayer</small>
+        </button>
+
+        <button class="history-item" type="button">
+            <span>Trámites administrativos</span>
+            <small>Esta semana</small>
+        </button>
+
+        <button class="login-sidebar-btn mt-auto" type="button">
+            <span class="user-icon">👤</span>
+            <span>Iniciar sesión</span>
+        </button>
+    </div>
+</div>
+
+<script src="css/bootstrap.bundle.min.js"></script>
+<script src="js/script.js"></script>
 </body>
 </html>
