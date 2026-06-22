@@ -101,10 +101,22 @@ async function ensureSession() {
 
     const base = `${API_CONFIG.chatwootUrl}/public/api/v1/inboxes/${API_CONFIG.inboxIdentifier}`;
 
+    // Read student details if logged in
+    const studentSaved = localStorage.getItem("utn_student_user");
+    let contactData = { name: "Estudiante" };
+    if (studentSaved) {
+        const student = JSON.parse(studentSaved);
+        contactData.name = student.name;
+        contactData.email = student.email;
+        contactData.custom_attributes = {
+            carrera: student.career
+        };
+    }
+
     const contactRes = await fetch(`${base}/contacts`, {
         method:  "POST",
         headers: { "Content-Type": "application/json" },
-        body:    JSON.stringify({ name: "Estudiante" }),
+        body:    JSON.stringify(contactData),
     });
 
     if (!contactRes.ok) throw new Error("No se pudo crear contacto en Chatwoot");
@@ -332,3 +344,84 @@ function escapeHtml(str) {
 function sleep(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
 }
+
+// =========================================================================
+// INSTITUTIONAL AUTH LOGIC
+// =========================================================================
+
+function updateAuthUI() {
+    const studentSaved = localStorage.getItem("utn_student_user");
+    const loginBtns = document.querySelectorAll(".login-button, .login-sidebar-btn");
+    
+    if (studentSaved) {
+        const student = JSON.parse(studentSaved);
+        const firstName = student.name.split(' ')[0];
+        
+        loginBtns.forEach(btn => {
+            if (btn.classList.contains("login-sidebar-btn")) {
+                btn.innerHTML = `<span class="user-icon">🚪</span> <span>Salir (${firstName})</span>`;
+            } else {
+                btn.textContent = `Salir (${firstName})`;
+            }
+            btn.classList.remove("btn-outline-primary");
+            btn.classList.add("btn-outline-danger");
+        });
+    } else {
+        loginBtns.forEach(btn => {
+            if (btn.classList.contains("login-sidebar-btn")) {
+                btn.innerHTML = `<span class="user-icon">👤</span> <span>Iniciar sesión</span>`;
+            } else {
+                btn.textContent = "Iniciar sesión";
+            }
+            btn.classList.remove("btn-outline-danger");
+            btn.classList.add("btn-outline-primary");
+        });
+    }
+}
+
+// Bind click handlers to all login buttons to support toggle (login/logout)
+document.querySelectorAll(".login-button, .login-sidebar-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const studentSaved = localStorage.getItem("utn_student_user");
+        if (studentSaved) {
+            // Logout routine
+            localStorage.removeItem("utn_student_user");
+            localStorage.removeItem("aia_session");
+            resetChat();
+            updateAuthUI();
+        } else {
+            // Open institutional login modal
+            const loginModal = new bootstrap.Modal(document.getElementById("loginModal"));
+            loginModal.show();
+        }
+    });
+});
+
+// Handle Login Form Submission
+const loginForm = document.getElementById("loginForm");
+if (loginForm) {
+    loginForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const name = document.getElementById("studentName").value.trim();
+        const email = document.getElementById("studentEmail").value.trim();
+        const career = document.getElementById("studentCareer").value;
+        
+        localStorage.setItem("utn_student_user", JSON.stringify({ name, email, career }));
+        
+        // Hide the modal using Bootstrap API
+        const modalElement = document.getElementById("loginModal");
+        const modal = bootstrap.Modal.getInstance(modalElement) || new bootstrap.Modal(modalElement);
+        modal.hide();
+        
+        // Reset form inputs
+        loginForm.reset();
+        
+        // Reset current session to recreate contact in Chatwoot with student identity
+        localStorage.removeItem("aia_session");
+        resetChat();
+        updateAuthUI();
+    });
+}
+
+// Initial UI synchronization
+updateAuthUI();

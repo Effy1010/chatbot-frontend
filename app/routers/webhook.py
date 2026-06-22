@@ -7,12 +7,12 @@ logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
-async def process_bot_response(account_id: int, conversation_id: int, user_message: str):
+async def process_bot_response(account_id: int, conversation_id: int, user_message: str, sender_name: str = "Estudiante"):
     """
     Background task to process the LLM response asynchronously.
     It retrieves history, constructs the prompt, calls Ollama, and sends the response.
     """
-    logger.info(f"Background processing started for conversation {conversation_id}")
+    logger.info(f"Background processing started for conversation {conversation_id} with student: {sender_name}")
     
     # 1. Retrieve the conversation history (last 8 messages)
     history = await chatwoot.get_conversation_history(
@@ -24,10 +24,15 @@ async def process_bot_response(account_id: int, conversation_id: int, user_messa
     # 2. Build the messages list for Ollama
     messages = []
     
+    # Customize system prompt with the student's name if logged in
+    system_content = config.SYSTEM_PROMPT
+    if sender_name and sender_name != "Estudiante":
+        system_content += f"\n\nNOTA: Te estás comunicando con el estudiante '{sender_name}'. Salúdalo por su nombre de forma natural en tu primera interacción o de manera casual si es relevante."
+        
     # Add system prompt
     messages.append({
         "role": "system",
-        "content": config.SYSTEM_PROMPT
+        "content": system_content
     })
     
     # Add historical messages (avoiding duplication of the current user message if it is already present)
@@ -90,13 +95,17 @@ async def chatwoot_webhook(request: Request, background_tasks: BackgroundTasks):
         user_message = payload.get("content")
         
         if conversation_id and account_id and user_message:
-            logger.info(f"Received incoming message for conversation {conversation_id} in account {account_id}")
+            sender = payload.get("sender", {})
+            sender_name = sender.get("name", "Estudiante")
+            
+            logger.info(f"Received incoming message from '{sender_name}' for conversation {conversation_id}")
             # Add async execution to background tasks to respond to Chatwoot immediately
             background_tasks.add_task(
                 process_bot_response, 
                 account_id, 
                 conversation_id, 
-                user_message
+                user_message,
+                sender_name
             )
             return {"status": "received", "message": "Processing message in background"}
         else:

@@ -175,6 +175,42 @@
         </button>
     </div>
 </div>
+<!-- Modal de Inicio de Sesión Institucional -->
+<div class="modal fade" id="loginModal" tabindex="-1" aria-labelledby="loginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-sm" style="border-radius: 12px; overflow: hidden;">
+            <div class="modal-header border-0 py-3" style="background-color: #0d6efd; color: #ffffff;">
+                <h5 class="modal-title" id="loginModalLabel" style="font-weight: 600;">Portal Estudiantil UTN</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="studentName" class="form-label" style="font-weight: 500; font-size: 0.9rem;">Nombre Completo</label>
+                        <input type="text" class="form-control" id="studentName" placeholder="Ej. Juan Pérez" required style="border-radius: 8px;">
+                    </div>
+                    <div class="mb-3">
+                        <label for="studentEmail" class="form-label" style="font-weight: 500; font-size: 0.9rem;">Correo Institucional</label>
+                        <input type="email" class="form-control" id="studentEmail" placeholder="Ej. jperez@utn.ac.cr" required style="border-radius: 8px;">
+                    </div>
+                    <div class="mb-3">
+                        <label for="studentCareer" class="form-label" style="font-weight: 500; font-size: 0.9rem;">Carrera</label>
+                        <select class="form-select" id="studentCareer" required style="border-radius: 8px;">
+                            <option value="">Selecciona tu carrera...</option>
+                            <option value="Ingeniería en Tecnologías de Información">Ingeniería en Tecnologías de Información</option>
+                            <option value="Ingeniería en Electrónica">Ingeniería en Electrónica</option>
+                            <option value="Administración de Empresas">Administración de Empresas</option>
+                            <option value="Diseño Gráfico">Diseño Gráfico</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100 py-2 mt-2" style="border-radius: 8px; font-weight: 500;">
+                        Iniciar Sesión
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
 
 <script src="css/bootstrap.bundle.min.js"></script>
 <script src="js/script.js"></script>
