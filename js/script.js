@@ -108,9 +108,6 @@ async function ensureSession() {
         const student = JSON.parse(studentSaved);
         contactData.name = student.name;
         contactData.email = student.email;
-        contactData.custom_attributes = {
-            carrera: student.career
-        };
     }
 
     const contactRes = await fetch(`${base}/contacts`, {
@@ -404,9 +401,8 @@ if (loginForm) {
         e.preventDefault();
         const name = document.getElementById("studentName").value.trim();
         const email = document.getElementById("studentEmail").value.trim();
-        const career = document.getElementById("studentCareer").value;
         
-        localStorage.setItem("utn_student_user", JSON.stringify({ name, email, career }));
+        localStorage.setItem("utn_student_user", JSON.stringify({ name, email }));
         
         // Hide the modal using Bootstrap API
         const modalElement = document.getElementById("loginModal");
@@ -424,4 +420,4 @@ if (loginForm) {
 }
 
 // Initial UI synchronization
-updateAuthUI();
+updateAuthUI();

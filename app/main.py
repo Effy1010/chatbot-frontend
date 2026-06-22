@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from app.routers import webhook
 from app import config
 
-# Configure logging to console
+# Configurar registro en consola
 logging.basicConfig(
     level=logging.INFO,
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -15,20 +15,20 @@ logging.basicConfig(
 
 logger = logging.getLogger(__name__)
 
-# Initialize FastAPI application
+# Inicializar aplicación FastAPI
 app = FastAPI(
-    title="University Chatbot Webhook Backend",
-    description="Provisional backend webhook to receive messages from Chatwoot and call Ollama asynchronously.",
+    title="Backend del Chatbot Universitario",
+    description="Backend webhook provisional para recibir mensajes desde Chatwoot e invocar Ollama de forma asíncrona.",
     version="1.0.0"
 )
 
-# Include routes
+# Incluir rutas
 app.include_router(webhook.router, tags=["Webhook"])
 
 @app.get("/")
 def health_check():
     """
-    Simple health check route to verify that the service is running.
+    Ruta simple de verificación de salud para confirmar que el servicio se está ejecutando.
     """
     return {
         "status": "healthy",
@@ -38,5 +38,5 @@ def health_check():
     }
 
 if __name__ == "__main__":
-    logger.info(f"Starting server on {config.HOST}:{config.PORT}")
+    logger.info(f"Iniciando servidor en {config.HOST}:{config.PORT}")
     uvicorn.run("app.main:app", host=config.HOST, port=config.PORT, reload=True)

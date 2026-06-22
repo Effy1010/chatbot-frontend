@@ -9,36 +9,36 @@ router = APIRouter()
 
 async def process_bot_response(account_id: int, conversation_id: int, user_message: str, sender_name: str = "Estudiante"):
     """
-    Background task to process the LLM response asynchronously.
-    It retrieves history, constructs the prompt, calls Ollama, and sends the response.
+    Tarea de fondo para procesar la respuesta del LLM de forma asíncrona.
+    Obtiene el historial, construye el prompt, invoca Ollama y envía la respuesta.
     """
-    logger.info(f"Background processing started for conversation {conversation_id} with student: {sender_name}")
+    logger.info(f"Procesamiento en fondo iniciado para la conversación {conversation_id} con el estudiante: {sender_name}")
     
-    # 1. Retrieve the conversation history (last 8 messages)
+    # 1. Obtener el historial de la conversación (últimos 8 mensajes)
     history = await chatwoot.get_conversation_history(
         account_id=account_id, 
         conversation_id=conversation_id, 
         limit=8
     )
     
-    # 2. Build the messages list for Ollama
+    # 2. Construir la lista de mensajes para Ollama
     messages = []
     
-    # Customize system prompt with the student's name if logged in
+    # Personalizar el prompt del sistema con el nombre del estudiante si ha iniciado sesión
     system_content = config.SYSTEM_PROMPT
     if sender_name and sender_name != "Estudiante":
         system_content += f"\n\nNOTA: Te estás comunicando con el estudiante '{sender_name}'. Salúdalo por su nombre de forma natural en tu primera interacción o de manera casual si es relevante."
         
-    # Add system prompt
+    # Añadir prompt del sistema
     messages.append({
         "role": "system",
         "content": system_content
     })
     
-    # Add historical messages (avoiding duplication of the current user message if it is already present)
+    # Añadir mensajes históricos (evitando duplicación del mensaje actual del usuario si ya está presente)
     for msg in history:
-        # Simple check: if the last message in history is identical to the current user message,
-        # we skip it to prevent duplicating the prompt's tail.
+        # Verificación simple: si el último mensaje del historial es idéntico al mensaje actual del usuario,
+        # lo omitimos para evitar duplicar el final del prompt.
         if msg.get("content") == user_message and msg.get("role") == "user":
             continue
         messages.append({
@@ -46,18 +46,18 @@ async def process_bot_response(account_id: int, conversation_id: int, user_messa
             "content": msg.get("content", "")
         })
         
-    # Add the current user message at the end
+    # Añadir el mensaje actual del usuario al final
     messages.append({
         "role": "user",
         "content": user_message
     })
     
-    # 3. Invoke Ollama API
-    logger.info(f"Invoking Ollama for conversation {conversation_id}")
+    # 3. Invocar API de Ollama
+    logger.info(f"Invocando Ollama para la conversación {conversation_id}")
     bot_reply = await ollama.generate_chat_response(messages)
     
-    # 4. Send response back to Chatwoot
-    logger.info(f"Sending response back to Chatwoot for conversation {conversation_id}")
+    # 4. Enviar respuesta de vuelta a Chatwoot
+    logger.info(f"Enviando respuesta de vuelta a Chatwoot para la conversación {conversation_id}")
     success = await chatwoot.send_message(
         account_id=account_id,
         conversation_id=conversation_id,
@@ -65,27 +65,27 @@ async def process_bot_response(account_id: int, conversation_id: int, user_messa
     )
     
     if success:
-        logger.info(f"Successfully processed response for conversation {conversation_id}")
+        logger.info(f"Respuesta procesada exitosamente para la conversación {conversation_id}")
     else:
-        logger.error(f"Failed to send response for conversation {conversation_id}")
+        logger.error(f"Fallo al enviar respuesta para la conversación {conversation_id}")
 
 
 @router.post("/webhook", status_code=status.HTTP_200_OK)
 async def chatwoot_webhook(request: Request, background_tasks: BackgroundTasks):
     """
-    Main webhook entrypoint for Chatwoot events.
-    Returns HTTP 200 immediately and processes the message in the background.
+    Punto de entrada principal del webhook para eventos de Chatwoot.
+    Devuelve HTTP 200 inmediatamente y procesa el mensaje en el fondo.
     """
     try:
         payload = await request.json()
     except Exception as e:
-        logger.error(f"Failed to parse webhook JSON payload: {e}")
-        return {"status": "error", "message": "Invalid JSON"}
+        logger.error(f"Fallo al analizar el payload JSON del webhook: {e}")
+        return {"status": "error", "message": "JSON inválido"}
 
     event = payload.get("event")
     message_type = payload.get("message_type")
     
-    # Check if the webhook event is a message created by a user (incoming)
+    # Verificar si el evento del webhook es un mensaje creado por un usuario (entrante)
     if event == "message_created" and message_type == "incoming":
         conversation = payload.get("conversation", {})
         account = payload.get("account", {})
@@ -98,8 +98,8 @@ async def chatwoot_webhook(request: Request, background_tasks: BackgroundTasks):
             sender = payload.get("sender", {})
             sender_name = sender.get("name", "Estudiante")
             
-            logger.info(f"Received incoming message from '{sender_name}' for conversation {conversation_id}")
-            # Add async execution to background tasks to respond to Chatwoot immediately
+            logger.info(f"Mensaje entrante recibido de '{sender_name}' para la conversación {conversation_id}")
+            # Añadir ejecución asíncrona a tareas de fondo para responder a Chatwoot inmediatamente
             background_tasks.add_task(
                 process_bot_response, 
                 account_id, 
@@ -107,11 +107,11 @@ async def chatwoot_webhook(request: Request, background_tasks: BackgroundTasks):
                 user_message,
                 sender_name
             )
-            return {"status": "received", "message": "Processing message in background"}
+            return {"status": "received", "message": "Procesando mensaje en fondo"}
         else:
-            logger.warning("Webhook payload is missing conversation_id, account_id, or message content")
-            return {"status": "ignored", "message": "Incomplete payload"}
+            logger.warning("El payload del webhook no tiene conversation_id, account_id o contenido del mensaje")
+            return {"status": "ignored", "message": "Payload incompleto"}
             
-    # Ignore outgoing messages (sent by bot/agents) or other event types to avoid loops
-    logger.debug(f"Ignoring event '{event}' of type '{message_type}'")
-    return {"status": "ignored", "message": f"Event type '{event}' with message type '{message_type}' is not processed"}
+    # Ignorar mensajes salientes (enviados por bot/agentes) u otros tipos de eventos para evitar bucles
+    logger.debug(f"Ignorando evento '{event}' de tipo '{message_type}'")
+    return {"status": "ignored", "message": f"El tipo de evento '{event}' con tipo de mensaje '{message_type}' no se procesa"}

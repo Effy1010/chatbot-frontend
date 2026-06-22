@@ -2,15 +2,15 @@ FROM python:3.11-slim
 
 WORKDIR /workspace
 
-# Install dependencies
+# Instalar dependencias
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy source code
+# Copiar código fuente
 COPY app/ ./app/
 
-# Expose port 5000
+# Exponer puerto 5000
 EXPOSE 5000
 
-# Run FastAPI server
+# Ejecutar servidor FastAPI
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "5000"]
